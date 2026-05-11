@@ -1,0 +1,66 @@
+# 매일 한국 시간 새벽 5시(KST)에 AssistNow 데이터를 받아 NAS(WebDAV)에 업로드합니다.
+# GitHub Actions의 schedule은 UTC만 지원합니다. KST = UTC+9 이므로 05:00 KST → 20:00 UTC(전날)입니다.
+# 주의: scheduled 워크플로는 저장소의 기본 브랜치에 있을 때만 cron이 동작합니다.
+name: Daily AGPS download and upload
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 매일 20:00 UTC = 한국 표준시(KST) 새벽 5시. (https://crontab.guru 참고, 분 시 일 월 요일)
+    - cron: "0 20 * * *"
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 의존성 설치
+        run: pip install -r requirements.txt
+
+      # 업로드 계정(BASIC_AUTH)은 반드시 Secrets에만 넣으세요. Variables는 저장소 권한자에게 값이 보입니다.
+      # URL·BASE_URL·VERIFY_SSL 은 Variables 또는 Secrets 중 하나에만 있으면 됩니다(Variables 우선).
+      - name: Secrets·Variables로 config.ini 생성
+        env:
+          ASSISTNOW_URL: ${{ vars.ASSISTNOW_URL || secrets.ASSISTNOW_URL }}
+          NAS_BASE_URL: ${{ vars.NAS_BASE_URL || secrets.NAS_BASE_URL }}
+          NAS_BASIC_AUTH: ${{ secrets.NAS_BASIC_AUTH }}
+          VERIFY_SSL: ${{ vars.VERIFY_SSL || secrets.VERIFY_SSL }}
+        run: |
+          python << 'PY'
+          import os
+          from pathlib import Path
+
+          def req(name: str) -> str:
+              v = os.environ.get(name, "").strip()
+              if not v:
+                  raise SystemExit(f"환경 변수가 비어 있습니다: {name}")
+              return v
+
+          assist = req("ASSISTNOW_URL")
+          base = req("NAS_BASE_URL")
+          auth = req("NAS_BASIC_AUTH")
+          verify = (os.environ.get("VERIFY_SSL") or "false").strip().lower() in ("1", "true", "yes")
+
+          ini = f"""[ASSISTNOW]
+          URL = {assist}
+          RETRY_COUNT = 3
+          RETRY_DELAY = 5
+
+          [NAS]
+          BASE_URL = {base}
+          BASIC_AUTH = {auth}
+          VERIFY_SSL = {str(verify)}
+
+          [LOCAL]
+          TEMP_DIR = ./temp_downloads
+          """
+          Path("config.ini").write_text("\n".join(s.strip() for s in ini.splitlines()) + "\n", encoding="utf-8")
+          PY
+
+      - name: AGPS 수집·업로드 실행
+        run: python main.py

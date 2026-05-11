@@ -1,0 +1,7 @@
+config.ini
+temp_downloads/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env

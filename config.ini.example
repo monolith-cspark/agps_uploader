@@ -1,0 +1,20 @@
+# 로컬 실행용: 이 파일을 복사해 config.ini 로 저장한 뒤 값을 채우세요.
+# config.ini 는 .gitignore 에 있어 Git 에는 올라가지 않습니다.
+#
+# GitHub Actions: 저장소 Settings → Secrets and variables → Actions
+#   - Secrets: NAS_BASIC_AUTH (아이디:비밀번호 형태, 업로드 계정 — 반드시 여기만)
+#   - Variables 또는 Secrets: ASSISTNOW_URL, NAS_BASE_URL, VERIFY_SSL(true/false)
+#   (Variables 는 권한 있는 사람에게 값이 보이므로 비밀번호는 넣지 마세요.)
+
+[ASSISTNOW]
+URL = https://assistnow.services.u-blox.com/GetAssistNowData.ashx?chipcode=YOUR_CHIPCODE&gnss=gps,glo,gal,bds&data=uporb_1,ulorb_l1,ukion,usvht,ualm
+RETRY_COUNT = 3
+RETRY_DELAY = 5
+
+[NAS]
+BASE_URL = https://your-nas.example.com/path/to/agps
+BASIC_AUTH = username:password
+VERIFY_SSL = False
+
+[LOCAL]
+TEMP_DIR = ./temp_downloads
