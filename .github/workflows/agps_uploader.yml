@@ -1,7 +1,7 @@
 # 매일 한국 시간 새벽 5시(KST)에 AssistNow 데이터를 받아 NAS(WebDAV)에 업로드합니다.
 # GitHub Actions의 schedule은 UTC만 지원합니다. KST = UTC+9 이므로 05:00 KST → 20:00 UTC(전날)입니다.
 # 주의: scheduled 워크플로는 저장소의 기본 브랜치에 있을 때만 cron이 동작합니다.
-name: Daily AGPS download and upload
+name: agps_uploader
 
 on:
   workflow_dispatch:
@@ -62,5 +62,5 @@ jobs:
           Path("config.ini").write_text("\n".join(s.strip() for s in ini.splitlines()) + "\n", encoding="utf-8")
           PY
 
-      - name: AGPS 수집·업로드 실행
+      - name: agps_uploader 실행
         run: python main.py

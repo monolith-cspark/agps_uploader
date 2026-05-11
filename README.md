@@ -1,4 +1,4 @@
-# AGPS 수집·NAS 업로드
+# agps_uploader
 
 u-blox AssistNow에서 AGPS 데이터를 받아 WebDAV(NAS)에 날짜별로 업로드하는 스크립트입니다.  
 로컬에서는 `config.ini`를 쓰고, **GitHub Actions**에서는 저장소의 **Secrets / Variables**로 같은 값을 넣어 실행 시 `config.ini`가 자동 생성됩니다.
@@ -10,7 +10,7 @@ u-blox AssistNow에서 AGPS 데이터를 받아 WebDAV(NAS)에 날짜별로 업�
 1. `config.ini.example`을 복사해 `config.ini`로 저장합니다.
 2. `[ASSISTNOW]`의 `URL`, `[NAS]`의 `BASE_URL`, `BASIC_AUTH` 등을 채웁니다.
 3. `config.ini`는 `.gitignore`에 포함되어 **Git에 커밋되지 않습니다.**
-4. Windows: `run_agps.bat` 실행 또는 `python main.py`
+4. Windows: `agps_uploader.bat` 실행 또는 `python main.py`
 
 ---
 
@@ -51,7 +51,7 @@ u-blox AssistNow에서 AGPS 데이터를 받아 WebDAV(NAS)에 날짜별로 업�
 
 ### 4. 워크플로 동작
 
-- `.github/workflows/daily-agps.yml`이 실행될 때 위 값으로 **`config.ini`를 임시 생성**한 뒤 `python main.py`를 돌립니다.
+- `.github/workflows/agps_uploader.yml`이 실행될 때 위 값으로 **`config.ini`를 임시 생성**한 뒤 `python main.py`를 돌립니다.
 - **매일 한국 시간 새벽 5시(KST)**에 한 번 실행되도록 cron이 잡혀 있습니다 (내부적으로 UTC 20:00).
 - **Actions** 탭에서 해당 워크플로를 골라 **Run workflow**로 수동 실행도 가능합니다.
 
@@ -69,4 +69,4 @@ u-blox AssistNow에서 AGPS 데이터를 받아 WebDAV(NAS)에 날짜별로 업�
 | `main.py` | 다운로드·NAS 업로드 로직 |
 | `requirements.txt` | `requests`, `urllib3` |
 | `config.ini.example` | 로컬용 설정 예시 |
-| `.github/workflows/daily-agps.yml` | GitHub Actions 정의 |
+| `.github/workflows/agps_uploader.yml` | GitHub Actions 정의 (`name: agps_uploader`) |

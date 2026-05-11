@@ -151,7 +151,7 @@ def upload_to_nas(local_file, file_date):
 
 # --- [메인 실행부] ---
 if __name__ == "__main__":
-    print(f"--- AGPS 수집 및 업로드 시작 ({datetime.now().strftime('%Y-%m-%d %H:%M:%S')}) ---")
+    print(f"--- agps_uploader 시작 ({datetime.now().strftime('%Y-%m-%d %H:%M:%S')}) ---")
 
     # 1. 다운로드 전에 NAS에 오늘 데이터가 이미 있는지 확인
     if check_today_data_exists_on_nas():
